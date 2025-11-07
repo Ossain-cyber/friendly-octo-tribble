@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Digital Business Card — August One</title>
+  <style>
+    :root{
+      --bg:#071022; --panel:#0b1622; --muted:#9fb0bd;
+      --accent:#4EE5B8; --accent-2:#5CC6FF; --glass:rgba(255,255,255,0.03);
+      --radius:14px; --shadow: 0 12px 40px rgba(2,6,23,0.7);
+      --text:#e6f7f2; --muted-2:#92a7b2;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;background:
+      radial-gradient(600px 350px at 10% 10%, rgba(92,198,255,0.04), transparent 6%),
+      linear-gradient(180deg,#041226 0%, #071022 60%);
+      color:var(--text); -webkit-font-smoothing:antialiased;
+      display:flex;align-items:flex-start;justify-content:center;padding:36px 18px 120px;
+    }
+
+    .wrap{width:100%;max-width:1100px;display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+    @media (max-width:980px){ .wrap{grid-template-columns:1fr} }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius); padding:18px; border:1px solid rgba(255,255,255,0.03);
+      box-shadow:var(--shadow);
+    }
+
+    h1{margin:0;font-size:20px}
+    .small{color:var(--muted);font-size:13px}
+
+    /* form */
+    form.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:680px){ form.grid{grid-template-columns:1fr} }
+
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type="text"], input[type="tel"], input[type="email"], input[type="url"], textarea, select {
+      width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+      background:transparent;color:var(--text);outline:none;
+    }
+    textarea{min-height:80px;resize:vertical}
+
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:10px 12px;border-radius:10px;color:#012226;font-weight:800;cursor:pointer;
+    }
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-weight:700}
+
+    /* preview card */
+    .card-preview{
+      width:100%;max-width:360px;border-radius:12px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+      border:1px solid rgba(255,255,255,0.03);display:flex;gap:12px;align-items:center;
+    }
+    .avatar{
+      width:72px;height:72px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#02292a;
+    }
+    .info h2{margin:0;font-size:18px}
+    .info p{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    .meta{margin-top:10px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:6px}
+
+    /* QR & actions */
+    .qr-wrap{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+    @media (max-width:480px){ .qr-wrap{grid-template-columns:1fr;gap:14px} }
+
+    .qr{
+      width:120px;height:120px;border-radius:8px;background:#fff;display:grid;place-items:center;padding:6px;
+    }
+    .qr img{width:100%;height:100%;object-fit:contain;border-radius:6px}
+
+    /* footer */
+    footer.site{
+      position:fixed;left:0;right:0;bottom:0;height:68px;display:grid;place-items:center;background:linear-gradient(180deg, rgba(2,6,23,0.9), rgba(2,6,23,0.95));border-top:1px solid rgba(255,255,255,0.02);font-size:14px;color:var(--small);
+      color:var(--muted);
+    }
+
+    /* helper */
+    .muted{color:var(--muted)}
+    .center{display:grid;place-items:center}
+    .divider{height:1px;background:rgba(255,255,255,0.02);margin:12px 0;border-radius:6px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .copy-hint{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LEFT: builder -->
+    <div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h1>Digital Business Card</h1>
+            <div class="small">Create a shareable vCard and QR — edit details and instantly preview.</div>
+          </div>
+          <div class="small">v1.0</div>
+        </div>
+
+        <form id="cardForm" style="margin-top:14px">
+          <div class="grid">
+            <div>
+              <label for="name">Full name</label>
+              <input id="name" type="text" placeholder="Lawal Hussain Adedamola" value="Lawal Hussain Adedamola" />
+            </div>
+
+            <div>
+              <label for="title">Title</label>
+              <input id="title" type="text" placeholder="Web Developer" value="Web Developer" />
+            </div>
+
+            <div>
+              <label for="company">Company</label>
+              <input id="company" type="text" placeholder="August One" value="August One" />
+            </div>
+
+            <div>
+              <label for="website">Website (or URL)</label>
+              <input id="website" type="url" placeholder="https://your.site" value="https://august-one.example" />
+            </div>
+
+            <div>
+              <label for="phone">Phone</label>
+              <input id="phone" type="tel" placeholder="+234 812 345 6789" value="+234 812 345 6789" />
+            </div>
+
+            <div>
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="you@example.com" value="lawal.hussain@example.com" />
+            </div>
+
+            <div style="grid-column:1 / -1;">
+              <label for="note">Short bio / note</label>
+              <textarea id="note" placeholder="Add a short line to describe yourself">Designer & Web Developer — building small web tools and game templates.</textarea>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div class="controls">
+              <button type="button" class="btn" id="generateQr">Generate QR</button>
+              <button type="button" class="btn ghost" id="downloadVcf">Download vCard</button>
+              <button type="button" class="btn ghost" id="copyAll">Copy Info</button>
+              <button type="button" class="btn ghost" id="nativeShare">Share</button>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center">
+              <label class="muted" style="margin-right:6px">Theme</label>
+              <button type="button" class="btn ghost" id="toggleTheme">Toggle</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong>Preview</strong>
+            <div class="small">How your card will appear when shared.</div>
+          </div>
+          <div class="small">Live</div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+          <div class="card-preview" id="previewCard">
+            <div class="avatar" id="avatar">AH</div>
+            <div style="flex:1">
+              <div class="info">
+                <h2 id="pv-name">Lawal Hussain Adedamola</h2>
+                <div class="small" id="pv-title">Web Developer — August One</div>
+              </div>
+              <div class="meta" id="pv-meta">
+                <div id="pv-phone">📞 +234 812 345 6789</div>
+                <div id="pv-email">✉️ lawal.hussain@example.com</div>
+                <div id="pv-website">🔗 august-one.example</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:260px">
+            <div class="panel" style="padding:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div><strong>QR & Share</strong><div class="small">vCard (recommended) or Website</div></div>
+                <div class="small" id="qrModeLabel">Mode: vCard</div>
+              </div>
+
+              <div style="margin-top:10px" class="qr-wrap">
+                <div class="qr center" id="qrContainer">
+                  <img id="qrImage" alt="QR code" src="" />
+                </div>
+                <div>
+                  <div class="small" style="margin-bottom:8px">QR preview. Click <strong>Generate QR</strong> to update.</div>
+                  <div class="controls">
+                    <button id="downloadQr" class="btn ghost">Download QR</button>
+                    <button id="copyVcfLink" class="btn ghost">Copy vCard text</button>
+                  </div>
+                  <div style="height:8px"></div>
+                  <div class="copy-hint" id="qrHint">Tip: Scan the QR with your phone camera or use the Download button.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: actions & info -->
+    <aside>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong>Your Card</strong>
+            <div class="small">Quick settings & copy</div>
+          </div>
+          <div class="small">Share</div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;flex-direction:column">
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="quickGenerate">Quick QR</button>
+            <button class="btn ghost" id="quickVcf">vCard</button>
+          </div>
+
+          <div style="height:8px"></div>
+
+          <div class="small" style="font-weight:700">Preview fields</div>
+          <div class="small" id="previewList" style="margin-top:6px">
+            Name, Title, Company, Phone, Email, Website, Note
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="small" style="font-weight:700">Notes</div>
+          <div class="small">This creates a standard vCard (version 3.0) and a QR which contains the vCard text by default. You can switch to Website mode by clearing the website field.</div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="panel center">
+        <div style="font-weight:700">Export</div>
+        <div class="small" style="margin-top:8px">Download vCard, download QR, or share using your phone.</div>
+        <div style="height:10px"></div>
+        <button class="btn" id="exportVcf">Download vCard</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site">
+    © 2025 Lawal Hussain Adedamola — Built and maintained by Hussain
+  </footer>
+
+  <script>
+    // ---------- helpers ----------
+    const el = id => document.getElementById(id);
+    const safe = s => (s || '').toString().trim();
+
+    // Inputs
+    const inputs = ['name','title','company','website','phone','email','note'].map(id => el(id));
+    const pv = {
+      name: el('pv-name'),
+      title: el('pv-title'),
+      phone: el('pv-phone'),
+      email: el('pv-email'),
+      website: el('pv-website'),
+      avatar: el('avatar'),
+      note: el('pv-note')
+    };
+
+    // QR elements
+    const qrImage = el('qrImage');
+    const qrContainer = el('qrContainer');
+    const qrModeLabel = el('qrModeLabel');
+    let qrMode = 'vcard'; // 'vcard' or 'url'
+
+    // Build vCard text (vCard 3.0)
+    function buildVCard(){
+      const n = safe(el('name').value);
+      const fn = n;
+      const title = safe(el('title').value);
+      const org = safe(el('company').value);
+      const tel = safe(el('phone').value);
+      const email = safe(el('email').value);
+      const url = safe(el('website').value);
+      const note = safe(el('note').value);
+
+      // split name for N: family;given;additional;prefix;suffix — best-effort
+      let family = '', given = '';
+      const parts = fn.split(' ');
+      if(parts.length>1){
+        family = parts.slice(-1).join(' ');
+        given = parts.slice(0,-1).join(' ');
+      } else given = fn;
+
+      const lines = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `N:${family};${given};;;`,
+        `FN:${fn}`,
+      ];
+      if(org) lines.push(`ORG:${org}`);
+      if(title) lines.push(`TITLE:${title}`);
+      if(tel) lines.push(`TEL;TYPE=CELL:${tel}`);
+      if(email) lines.push(`EMAIL;TYPE=INTERNET:${email}`);
+      if(url) lines.push(`URL:${url}`);
+      if(note) lines.push(`NOTE:${note}`);
+      lines.push('END:VCARD');
+      return lines.join('\r\n');
+    }
+
+    // Update preview
+    function updatePreview(){
+      const n = safe(el('name').value);
+      const title = safe(el('title').value);
+      const company = safe(el('company').value);
+      const tel = safe(el('phone').value);
+      const email = safe(el('email').value);
+      const website = safe(el('website').value);
+      const note = safe(el('note').value);
+
+      pv.name.textContent = n || 'Your Name';
+      pv.title.textContent = (title ? title + (company ? ' — ' + company : '') : (company || ''));
+      pv.phone.textContent = tel ? ('📞 ' + tel) : '';
+      pv.email.textContent = email ? ('✉️ ' + email) : '';
+      pv.website.textContent = website ? ('🔗 ' + website.replace(/^https?:\/\//,'') ) : '';
+      pv.avatar.textContent = (n ? n.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase() : 'AA');
+
+      // If website cleared, default QR mode to vCard
+      if(!website) { qrMode = 'vcard'; qrModeLabel.textContent = 'Mode: vCard'; }
+    }
+
+    // Generate QR using qrserver API (runtime fetch by browser)
+    // The API used: https://api.qrserver.com/v1/create-qr-code/?size=...&data=...
+    // We pass data as either vCard text or the website URL depending on mode.
+    async function generateQr(){
+      const website = safe(el('website').value);
+      const vcard = buildVCard();
+      let data = vcard;
+      let label = 'vCard';
+
+      if(qrMode === 'url' && website){
+        data = website;
+        label = 'Website';
+      } else {
+        data = vcard;
+      }
+
+      // Encode and set image src
+      // Size kept at 300x300 for clarity
+      const api = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(data);
+      qrImage.src = api;
+      qrImage.alt = label + ' QR';
+      el('qrHint').textContent = 'QR shows the ' + label + ' content. You can download or scan it.';
+    }
+
+    // Download QR image currently displayed
+    async function downloadQrImage(){
+      if(!qrImage.src) { alert('Generate the QR first.'); return; }
+      try {
+        const resp = await fetch(qrImage.src);
+        const blob = await resp.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'card-qr.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch(err){
+        // as fallback, open image in new tab
+        window.open(qrImage.src, '_blank');
+      }
+    }
+
+    // Download vCard as .vcf file
+    function downloadVCardFile(){
+      const vcard = buildVCard();
+      const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const name = (safe(el('name').value) || 'contact').replace(/\s+/g,'-').toLowerCase();
+      a.download = name + '.vcf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // Copy text to clipboard
+    async function copyText(t){
+      try {
+        await navigator.clipboard.writeText(t);
+        return true;
+      } catch(e){
+        // fallback
+        const ta = document.createElement('textarea'); ta.value = t;
+        ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ta.remove(); return true; } catch(err){ ta.remove(); return false; }
+      }
+    }
+
+    // Build a simple share payload and call Web Share API
+    async function nativeShare(){
+      const vcard = buildVCard();
+      const website = safe(el('website').value);
+      const text = `${safe(el('name').value)} — ${safe(el('title').value)}\n${website || ''}\n${safe(el('phone').value)}\n${safe(el('email').value)}`;
+      if(navigator.share){
+        try {
+          await navigator.share({
+            title: safe(el('name').value) || 'Contact',
+            text,
+            url: website || undefined
+          });
+        } catch(err){}
+      } else {
+        // fallback: copy vCard text and notify
+        const ok = await copyText(vcard);
+        alert(ok ? 'vCard copied to clipboard. Paste it into messages to share.' : 'Copy failed — you can download the vCard file instead.');
+      }
+    }
+
+    // QR Mode toggle: if website exists allow URL mode
+    function toggleQrMode(){
+      const website = safe(el('website').value);
+      if(website){
+        qrMode = (qrMode === 'vcard') ? 'url' : 'vcard';
+        qrModeLabel.textContent = qrMode === 'vcard' ? 'Mode: vCard' : 'Mode: Website';
+      } else {
+        qrMode = 'vcard';
+        qrModeLabel.textContent = 'Mode: vCard';
+        alert('No website set — using vCard mode.');
+      }
+    }
+
+    // Copy full vCard text
+    async function copyVCardText(){
+      const v = buildVCard();
+      const ok = await copyText(v);
+      alert(ok ? 'vCard text copied to clipboard.' : 'Copy failed.');
+    }
+
+    // Copy basic info as plain text
+    async function copyAllInfo(){
+      const text = `${safe(el('name').value)}\n${safe(el('title').value)}${safe(el('company').value) ? ' — ' + safe(el('company').value) : ''}\n${safe(el('phone').value)}\n${safe(el('email').value)}\n${safe(el('website').value)}\n\n${safe(el('note').value)}`;
+      const ok = await copyText(text);
+      alert(ok ? 'Contact info copied to clipboard.' : 'Copy failed.');
+    }
+
+    // theme toggle (simple invert)
+    function toggleTheme(){
+      const body = document.body;
+      if(body.dataset.theme === 'light'){
+        body.removeAttribute('data-theme');
+        body.style.background = '';
+      } else {
+        body.dataset.theme = 'light';
+        body.style.background = 'linear-gradient(180deg,#f6fbff 0%, #e9fbff 60%)';
+        // minimal color changes via inline styles for safety
+      }
+    }
+
+    // Quick init bindings
+    (function init(){
+      // inputs update preview on input
+      inputs.forEach(i => i.addEventListener('input', updatePreview));
+      updatePreview();
+
+      // Generate QR
+      el('generateQr').addEventListener('click', async ()=>{
+        // If website present and current mode is url then use url, else vcard
+        await generateQr();
+      });
+
+      // Download vCard
+      el('downloadVcf').addEventListener('click', downloadVCardFile);
+      el('exportVcf').addEventListener('click', downloadVCardFile);
+      el('downloadQr').addEventListener('click', downloadQrImage);
+      el('copyVcfLink').addEventListener('click', copyVCardText);
+
+      // Copy all
+      el('copyAll').addEventListener('click', copyAllInfo);
+      el('quickVcf').addEventListener('click', downloadVCardFile);
+      el('quickGenerate').addEventListener('click', generateQr);
+
+      // native share
+      el('nativeShare').addEventListener('click', nativeShare);
+
+      // quick buttons
+      el('toggleTheme').addEventListener('click', toggleTheme);
+
+      // toggle qr mode when clicking qrMode label
+      el('qrModeLabel').addEventListener('click', toggleQrMode);
+
+      // when website cleared, ensure vcard default
+      el('website').addEventListener('input', ()=>{
+        if(!safe(el('website').value)) { qrMode='vcard'; qrModeLabel.textContent='Mode: vCard'; }
+      });
+
+      // copy vcard text
+      el('copyVcfLink').addEventListener('click', copyVCardText);
+
+      // quick download via right panel
+      el('downloadVcf').addEventListener('click', ()=> {});
+      // initial generate
+      generateQr();
+
+      // fallback: clicking QR opens in new tab
+      qrContainer.addEventListener('click', ()=> {
+        if(qrImage.src) window.open(qrImage.src, '_blank');
+      });
+
+      // keyboard shortcuts
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'g') generateQr();
+        if(e.key === 'd') downloadVCardFile();
+        if(e.key === 'c') copyAllInfo();
+      });
+    })();
+
+    // Expose buildVCard for debugging if needed
+    window.buildVCard = buildVCard;
+  </script>
+</body>
+</html>
